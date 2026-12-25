@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Environment and secrets - never commit
+.venv/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Datasets: downloaded / derived from licensed sources (re-create with scripts/prepare_data.py)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Per-question experiment outputs contain dataset excerpts; aggregated tables/figures are committed
+results/raw/*
+!results/raw/.gitkeep
+
+# Models, caches, large binaries
+*.bin
+*.safetensors
+*.pt
+*.parquet
+qdrant_storage/
+mlruns/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

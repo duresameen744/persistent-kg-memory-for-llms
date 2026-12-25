@@ -1,0 +1,3 @@
+# System B: dense retrieval (all-MiniLM-L6-v2 + Qdrant), one chunk per memory item.
+name: rag
+system: rag

@@ -1,0 +1,8 @@
+# System C (basic): append-only triples; no temporal handling, contradiction detection or consolidation.
+name: kg_basic
+system: graph_memory
+memory:
+  temporal: false
+  contradiction: false
+  consolidation: false
+  update_policy: append

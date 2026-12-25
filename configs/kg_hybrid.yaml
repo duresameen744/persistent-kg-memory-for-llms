@@ -1,0 +1,5 @@
+# Enhanced KG memory whose item ranking is fused with dense retrieval (RRF).
+name: kg_hybrid
+system: graph_memory
+retrieval:
+  hybrid: true

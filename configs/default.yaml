@@ -1,0 +1,44 @@
+# Shared defaults. System configs (vanilla.yaml, rag.yaml, graph_memory.yaml, ...) override these.
+# Secrets never go here: API keys are read from the environment (.env), see .env.example.
+seed: 42
+
+llm:
+  # extractive = deterministic SQuAD reader (no API key needed); see docs/methodology.md
+  provider: extractive
+  model: distilbert/distilbert-base-cased-distilled-squad
+  temperature: 0.0
+  max_tokens: 64
+
+embedding:
+  model: sentence-transformers/all-MiniLM-L6-v2
+  device: cpu
+  batch_size: 64
+
+retrieval:
+  top_k: 5              # memory items given to the reader
+  max_facts: 8          # KG facts given to the reader
+  max_hops: 2
+  hop_decay: 0.5
+  graph_scoring: bfs    # bfs | ppr
+  ppr_alpha: 0.5
+  hybrid: false
+  rrf_k: 60
+  kg_context: facts+docs
+  chunk_mode: item
+  chunk_tokens: 128
+  chunk_overlap: 32
+  vanilla_context: recent_window
+  vanilla_window_tokens: 448   # = reader's native 512-token input minus room for the question
+
+memory:
+  temporal: true
+  contradiction: true
+  consolidation: true
+  update_policy: append
+  conflict_window_days: 7
+  entity_match_threshold: 0.88
+  consolidation_threshold: 0.86
+  extractor: pattern
+  source_reliability:
+    hr_record: 0.95
+    note:company_directory: 0.95
