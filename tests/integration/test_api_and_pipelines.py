@@ -106,3 +106,12 @@ def test_api_endpoints(hash_embedder) -> None:  # type: ignore[no-untyped-def]
     assert cmp["graph"] and cmp["vector"]
     assert client.post("/memory/add", json={"text": ""}).status_code == 422
     assert isinstance(client.get("/evaluate/results").json(), list)
+
+
+def test_current_question_demotes_items_of_superseded_values(hash_embedder) -> None:  # type: ignore[no-untyped-def]
+    pipe = build_pipeline(load_config("graph_memory"), reader=reader(), embedder=hash_embedder)
+    pipe.ingest(ITEMS)
+    ranked = pipe.answer(ask("Where does Ali live now?")).ranked_item_ids
+    assert ranked.index("m4") < ranked.index("m1")  # Berlin (current) before Lahore (superseded)
+    history = pipe.answer(ask("Where did Ali live before moving to Berlin?")).ranked_item_ids
+    assert "m1" in history[:2]

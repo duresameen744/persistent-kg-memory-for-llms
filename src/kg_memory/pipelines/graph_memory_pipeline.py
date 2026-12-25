@@ -105,6 +105,26 @@ class GraphMemoryPipeline(MemoryPipeline):
             )
         return notes
 
+    def _stale_items(self, facts: list[Fact], question: str) -> set[str]:
+        """Items that only support a *superseded* value of the predicate the question asks about.
+
+        The temporal view already removes superseded facts; without this their source items
+        would still reach the reader and compete with the current value.  They are ranked
+        last and kept out of the reader's context for current-value questions.
+        """
+        wanted = predicates_in_question(question)
+        if not wanted:
+            return set()
+        keep = {p.item_id for f in facts for p in f.provenance}
+        stale: set[str] = set()
+        for f in facts:
+            if f.predicate not in wanted:
+                continue
+            for old in self.memory.store.facts(subject_id=f.subject_id, predicate=f.predicate):
+                if old.status == FactStatus.SUPERSEDED:
+                    stale.update(p.item_id for p in old.provenance)
+        return stale - keep
+
     def answer(self, question: QAExample) -> PipelineOutput:
         start = time.perf_counter()
         r, mem = self.config.retrieval, self.config.memory
@@ -126,9 +146,13 @@ class GraphMemoryPipeline(MemoryPipeline):
                 vec_ranked.extend(i for i in chunk.item_ids if i not in vec_ranked)
             ranked = [d for d, _ in reciprocal_rank_fusion([ranked, vec_ranked], k=r.rrf_k)][:RANK_DEPTH]
             ops += 1
+        facts = [f for f, _ in result.facts]
+        stale: set[str] = set()
+        if mem.temporal and intent == TemporalIntent.CURRENT:
+            stale = self._stale_items(facts, question.question)
+            ranked = [i for i in ranked if i not in stale] + [i for i in ranked if i in stale]
         retrieval_latency = time.perf_counter() - start
 
-        facts = [f for f, _ in result.facts]
         evidence: list[RetrievedEvidence] = []
         if self.context_mode in ("facts", "facts+docs"):
             for fact, score in result.facts:
@@ -143,7 +167,7 @@ class GraphMemoryPipeline(MemoryPipeline):
                     )
                 )
         if self.context_mode in ("docs", "facts+docs"):
-            for item_id in ranked[: r.top_k]:
+            for item_id in [i for i in ranked if i not in stale][: r.top_k]:
                 item = self.memory.store.get_item(item_id)
                 if item is not None:
                     evidence.append(

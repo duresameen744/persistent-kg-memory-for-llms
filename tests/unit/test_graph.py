@@ -80,3 +80,12 @@ def test_unknown_question_returns_empty(make_memory) -> None:  # type: ignore[no
     mem = _chain_memory(make_memory)
     res = GraphRetriever(mem.store, mem.entities).retrieve("What is the meaning of life?")
     assert res.facts == [] and res.items == []
+
+
+def test_cased_name_replaces_lowercase_concept() -> None:
+    """A noun-chunk concept ("ana ruiz") seen first must not leave the person's name lower-cased."""
+    em = EntityManager(NetworkXGraphStore())
+    eid = em.resolve("ana ruiz", EntityType.CONCEPT)
+    assert em.resolve("Ana Ruiz", EntityType.PERSON) == eid
+    entity = em.store.get_entity(eid)
+    assert entity.name == "Ana Ruiz" and entity.entity_type == EntityType.PERSON

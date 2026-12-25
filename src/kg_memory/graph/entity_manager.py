@@ -77,6 +77,8 @@ class EntityManager:
             self._index(entity)
         entity = self.store.get_entity(entity_id)
         entity.mention_count += 1
+        if entity.name.islower() and not clean.islower() and clean.lower() == entity.name:
+            entity.name = clean  # a lower-cased concept lemma first created this entity; keep the cased form
         if entity.entity_type == EntityType.CONCEPT and entity_type in NAMED_TYPES:
             entity.entity_type = entity_type  # upgrade a generic concept to a typed entity
         if seen_at is not None and (entity.first_seen is None or seen_at < entity.first_seen):
