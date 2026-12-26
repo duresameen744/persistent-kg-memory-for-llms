@@ -1,0 +1,7 @@
+category,vanilla,rag,kg_basic,kg_enhanced,kg_hybrid,n
+knowledge-update,0.0,0.0,0.3333333333333333,0.3333333333333333,0.0,3
+multi-session,0.5,0.0,0.5,0.5,0.0,2
+single-session-assistant,0.0,0.0,0.0,0.0,0.0,2
+single-session-preference,0.0,0.0,0.0,0.0,0.0,2
+single-session-user,0.0,0.3333333333333333,0.0,0.0,0.3333333333333333,3
+temporal-reasoning,0.0,0.0,0.0,0.0,0.0,3

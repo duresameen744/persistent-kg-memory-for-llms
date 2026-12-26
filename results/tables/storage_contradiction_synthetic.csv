@@ -1,0 +1,6 @@
+system,fact statements (gold),distinct facts (gold),candidate facts extracted,facts stored,stored / distinct,contradiction records,detector precision,detector recall,detector F1,false flags on updates/multi-valued
+vanilla,1736.0,920.0,0.0,0.0,0.0,0.0,,,,
+rag,1736.0,920.0,0.0,0.0,0.0,0.0,,,,
+kg_basic,1736.0,920.0,2554.0,2554.0,2.776086956521739,0.0,,,,
+kg_enhanced,1736.0,920.0,2554.0,1610.0,1.75,27.0,1.0,0.9,0.9473684210526316,0.0
+kg_hybrid,1736.0,920.0,2554.0,1610.0,1.75,27.0,1.0,0.9,0.9473684210526316,0.0

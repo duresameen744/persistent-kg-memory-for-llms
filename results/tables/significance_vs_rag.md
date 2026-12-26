@@ -1,0 +1,34 @@
+| dataset     | system      | metric   |    n |   system mean |   rag mean |   difference |   p (paired bootstrap) |
+|:------------|:------------|:---------|-----:|--------------:|-----------:|-------------:|-----------------------:|
+| synthetic   | vanilla     | contains |  458 |         0.162 |      0.474 |       -0.312 |                  0.000 |
+| synthetic   | vanilla     | hit@5    |  458 |         0.013 |      0.747 |       -0.734 |                  0.000 |
+| synthetic   | kg_basic    | contains |  458 |         0.622 |      0.474 |        0.148 |                  0.000 |
+| synthetic   | kg_basic    | hit@5    |  458 |         0.956 |      0.747 |        0.210 |                  0.000 |
+| synthetic   | kg_enhanced | contains |  458 |         0.688 |      0.474 |        0.214 |                  0.000 |
+| synthetic   | kg_enhanced | hit@5    |  458 |         0.928 |      0.747 |        0.181 |                  0.000 |
+| synthetic   | kg_hybrid   | contains |  458 |         0.697 |      0.474 |        0.223 |                  0.000 |
+| synthetic   | kg_hybrid   | hit@5    |  458 |         0.913 |      0.747 |        0.166 |                  0.000 |
+| hotpotqa    | vanilla     | contains |  300 |         0.163 |      0.307 |       -0.143 |                  0.000 |
+| hotpotqa    | vanilla     | hit@5    |  300 |         0.560 |      0.980 |       -0.420 |                  0.000 |
+| hotpotqa    | kg_basic    | contains |  300 |         0.260 |      0.307 |       -0.047 |                  0.098 |
+| hotpotqa    | kg_basic    | hit@5    |  300 |         0.953 |      0.980 |       -0.027 |                  0.054 |
+| hotpotqa    | kg_enhanced | contains |  300 |         0.260 |      0.307 |       -0.047 |                  0.084 |
+| hotpotqa    | kg_enhanced | hit@5    |  300 |         0.957 |      0.980 |       -0.023 |                  0.093 |
+| hotpotqa    | kg_hybrid   | contains |  300 |         0.257 |      0.307 |       -0.050 |                  0.044 |
+| hotpotqa    | kg_hybrid   | hit@5    |  300 |         0.980 |      0.980 |        0.000 |                  1.000 |
+| locomo      | vanilla     | contains | 1540 |         0.006 |      0.090 |       -0.084 |                  0.000 |
+| locomo      | vanilla     | hit@5    | 1536 |         0.003 |      0.456 |       -0.453 |                  0.000 |
+| locomo      | kg_basic    | contains | 1540 |         0.044 |      0.090 |       -0.046 |                  0.000 |
+| locomo      | kg_basic    | hit@5    | 1536 |         0.225 |      0.456 |       -0.231 |                  0.000 |
+| locomo      | kg_enhanced | contains | 1540 |         0.032 |      0.090 |       -0.058 |                  0.000 |
+| locomo      | kg_enhanced | hit@5    | 1536 |         0.179 |      0.456 |       -0.277 |                  0.000 |
+| locomo      | kg_hybrid   | contains | 1540 |         0.085 |      0.090 |       -0.005 |                  0.426 |
+| locomo      | kg_hybrid   | hit@5    | 1536 |         0.447 |      0.456 |       -0.008 |                  0.478 |
+| longmemeval | vanilla     | contains |   15 |         0.067 |      0.067 |        0.000 |                  1.000 |
+| longmemeval | vanilla     | hit@5    |   15 |         0.000 |      0.733 |       -0.733 |                  0.000 |
+| longmemeval | kg_basic    | contains |   15 |         0.133 |      0.067 |        0.067 |                  0.602 |
+| longmemeval | kg_basic    | hit@5    |   15 |         0.200 |      0.733 |       -0.533 |                  0.000 |
+| longmemeval | kg_enhanced | contains |   15 |         0.133 |      0.067 |        0.067 |                  0.602 |
+| longmemeval | kg_enhanced | hit@5    |   15 |         0.133 |      0.733 |       -0.600 |                  0.000 |
+| longmemeval | kg_hybrid   | contains |   15 |         0.067 |      0.067 |        0.000 |                  1.000 |
+| longmemeval | kg_hybrid   | hit@5    |   15 |         0.667 |      0.733 |       -0.067 |                  0.664 |

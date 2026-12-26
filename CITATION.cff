@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software or its synthetic benchmark, please cite it as below."
+title: "Beyond RAG: Evaluating Persistent Knowledge Graph Memory for Long-Term LLM Reasoning"
+type: software
+authors:
+  - alias: duresameen744
+version: 0.1.0
+date-released: 2026-12-25
+license: MIT
+repository-code: "https://github.com/duresameen744/persistent-kg-memory-for-llms"
+abstract: >-
+  An independent research project comparing a persistent, temporally versioned Knowledge Graph
+  memory (with contradiction detection and consolidation) against a vanilla LLM baseline and
+  conventional vector RAG on LoCoMo, LongMemEval, HotpotQA and a labelled synthetic benchmark.
+  Not peer-reviewed.
+keywords:
+  - large language models
+  - long-term memory
+  - knowledge graphs
+  - retrieval-augmented generation
+  - temporal reasoning
