@@ -399,7 +399,9 @@ tests/              unit/, integration/, evaluation/
 
 ## 20. Citation and licence
 
-Code and synthetic data: MIT ([`LICENSE`](LICENSE)). Third-party datasets keep their licences.
+Code and synthetic data: MIT ([`LICENSE`](LICENSE)). Third-party datasets keep their own licences
+(LoCoMo CC BY-NC 4.0, LongMemEval MIT, HotpotQA CC BY-SA 4.0); see
+[`docs/dataset_documentation.md`](docs/dataset_documentation.md).
 Citation metadata: [`CITATION.cff`](CITATION.cff).
 
 ```bibtex
