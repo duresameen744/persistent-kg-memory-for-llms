@@ -121,7 +121,7 @@ def significance(q: pd.DataFrame) -> str:
             for metric in ["contains", "hit@5"]:
                 if metric not in d or base[metric].isna().all():
                     continue
-                joined = base[[metric]].join(other[[metric]], lsuffix="_rag", rsuffix="_sys").dropna()
+                joined = base[[metric]].add_suffix("_rag").join(other[[metric]].add_suffix("_sys")).dropna()
                 if joined.empty:
                     continue
                 a, b = joined[f"{metric}_sys"].tolist(), joined[f"{metric}_rag"].tolist()
@@ -263,9 +263,10 @@ def bar_figure(q: pd.DataFrame, metric: str, title: str, fname: str) -> None:
         x = range(len(systems))
         ax.bar(x, means, width=0.72, color=[COLORS[s] for s in systems], edgecolor="white", linewidth=2)
         ax.errorbar(x, means, yerr=list(zip(*errs, strict=True)), fmt="none", ecolor=MUTED, elinewidth=1, capsize=2)
-        for xi, m in zip(x, means, strict=True):
-            if not math.isnan(m):
-                ax.text(xi, m + 0.02, f"{m:.2f}", ha="center", va="bottom", fontsize=8, color=TEXT)
+        for xi, m, (_, up) in zip(x, means, errs, strict=True):
+            if not math.isnan(m):  # label sits above the CI cap so the two never overlap
+                top = m + (0 if math.isnan(up) else up)
+                ax.text(xi, top + 0.02, f"{m:.2f}", ha="center", va="bottom", fontsize=8, color=TEXT)
         ax.set_xticks(list(x), [LABELS[s].replace(" + ", "\n+ ") for s in systems], rotation=35, ha="right", fontsize=8)
         ax.set_title(ds, fontsize=10, color=TEXT)
         ax.set_ylim(0, 1.08)
@@ -300,8 +301,9 @@ def recall_curve_figure(q: pd.DataFrame) -> None:
         ax.set_ylim(0, 1.02)
         _style(ax)
     axes[0][0].set_ylabel("Hit@k (gold evidence in top k)", fontsize=9, color=TEXT)
-    axes[0][-1].legend(fontsize=8, frameon=False, loc="lower right")
-    fig.tight_layout()
+    handles, labels = axes[0][0].get_legend_handles_labels()
+    fig.legend(handles, labels, fontsize=8, frameon=False, ncol=len(labels), loc="upper center")
+    fig.tight_layout(rect=(0, 0, 1, 0.92))  # legend above the panels, clear of every line
     fig.savefig(FIGS / "retrieval_hit_at_k.png", dpi=160)
     plt.close(fig)
 

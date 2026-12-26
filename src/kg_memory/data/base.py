@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import random
 from abc import ABC, abstractmethod
 from pathlib import Path
 
@@ -11,6 +12,31 @@ from kg_memory.core.exceptions import DatasetUnavailable
 from kg_memory.core.schemas import Episode
 
 DATA_DIR = PROJECT_ROOT / "data"
+
+
+def stratified_sample(episodes: list[Episode], n: int, seed: int = 0) -> list[Episode]:
+    """A reproducible subset of ``n`` episodes, spread as evenly as possible over question categories.
+
+    Episodes are grouped by the category of their first question. Each group gets ``n // groups``
+    episodes; the remainder goes to groups drawn with the same seed. File order is kept, so the
+    subset does not depend on how the groups were visited.
+    """
+    if n >= len(episodes):
+        return list(episodes)
+    groups: dict[str, list[int]] = {}
+    for i, ep in enumerate(episodes):
+        key = ep.questions[0].category if ep.questions else ""
+        groups.setdefault(key or "", []).append(i)
+    rng = random.Random(seed)
+    keys = sorted(groups)
+    quota = dict.fromkeys(keys, n // len(keys))
+    for key in rng.sample(keys, n % len(keys)):
+        quota[key] += 1
+    chosen: list[int] = []
+    for key in keys:
+        idx = groups[key]
+        chosen += rng.sample(idx, min(quota[key], len(idx)))
+    return [episodes[i] for i in sorted(chosen)]
 
 
 class DatasetAdapter(ABC):

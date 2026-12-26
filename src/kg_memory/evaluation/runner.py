@@ -9,7 +9,7 @@ from typing import Any
 import pandas as pd
 
 from kg_memory.core.config import SystemConfig, load_config
-from kg_memory.data import get_adapter
+from kg_memory.data import get_adapter, stratified_sample
 from kg_memory.evaluation.evaluator import Evaluator, add_semantic_similarity, run_metadata, save_results
 from kg_memory.llm.base import Reader
 from kg_memory.llm.provider import create_reader
@@ -31,9 +31,13 @@ def run_systems(
     limit: int | None = None,
     reader: Reader | None = None,
     extra_meta: dict[str, Any] | None = None,
+    sample: int | None = None,
+    seed: int = 0,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Evaluate each system on the same episodes; save CSV/JSON under results/raw/<run_name>."""
     episodes = get_adapter(dataset).load(split, limit)
+    if sample is not None:
+        episodes = stratified_sample(episodes, sample, seed)
     first = configs[0]
     embedder = Embedder(first.embedding.model, first.embedding.device, first.embedding.batch_size)
     reader = reader or create_reader(first.llm)
@@ -52,7 +56,15 @@ def run_systems(
     episodes_df = pd.concat(e_frames, ignore_index=True)
     meta = run_metadata(
         configs,
-        {"dataset": dataset, "split": split, "limit": limit, "reader": reader.name, **(extra_meta or {})},
+        {
+            "dataset": dataset,
+            "split": split,
+            "limit": limit,
+            "sample": sample,
+            "sample_seed": seed if sample else None,
+            "reader": reader.name,
+            **(extra_meta or {}),
+        },
     )
     path = save_results(run_name, questions, episodes_df, meta)
     print(f"  saved -> {path}")

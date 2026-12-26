@@ -18,6 +18,14 @@ def parser(description: str) -> argparse.ArgumentParser:
     p.add_argument("--datasets", nargs="+", default=["synthetic", "hotpotqa", "locomo", "longmemeval"])
     p.add_argument("--split", default="test", help="test (default) or dev/tune for development runs")
     p.add_argument("--limit", type=int, default=None, help="max episodes per dataset (smoke runs)")
+    p.add_argument(
+        "--sample",
+        nargs="+",
+        default=[],
+        metavar="DATASET=N",
+        help="evaluate a seeded subset of N episodes, stratified by question category (e.g. longmemeval=15)",
+    )
+    p.add_argument("--seed", type=int, default=0, help="seed for --sample")
     p.add_argument("--tag", default="", help="suffix for the results/raw/<run> directory")
     return p
 
@@ -33,3 +41,12 @@ def split_for(dataset: str, split: str) -> str:
     if dataset in {"locomo", "longmemeval"} and split != "test":
         raise SystemExit(f"{dataset} has no development split; it is used for final evaluation only")
     return split
+
+
+def sample_for(dataset: str, specs: list[str]) -> int | None:
+    """Parse ``--sample longmemeval=15`` into the subset size for one dataset (None = all episodes)."""
+    for spec in specs:
+        name, _, n = spec.partition("=")
+        if name == dataset:
+            return int(n)
+    return None

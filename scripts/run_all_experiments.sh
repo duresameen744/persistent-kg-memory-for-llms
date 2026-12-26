@@ -7,7 +7,7 @@ run experiments/run_baselines.py --datasets synthetic hotpotqa
 run experiments/run_graph_memory.py --datasets synthetic hotpotqa
 run experiments/run_ablation.py --datasets synthetic
 run experiments/run_efficiency.py
-run experiments/run_graph_memory.py --datasets locomo longmemeval
-run experiments/run_baselines.py --datasets locomo longmemeval
+run experiments/run_graph_memory.py --datasets locomo longmemeval --sample longmemeval=15 --seed 42
+run experiments/run_baselines.py --datasets locomo longmemeval --sample longmemeval=15 --seed 42
 run experiments/compare_results.py
 echo "=== $(date -u +%FT%TZ) all done"

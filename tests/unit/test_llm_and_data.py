@@ -5,7 +5,8 @@ import pytest
 
 from kg_memory.core.config import LLMConfig, load_config
 from kg_memory.core.exceptions import ConfigurationError, LLMError
-from kg_memory.core.schemas import RetrievedEvidence
+from kg_memory.core.schemas import Episode, QAExample, RetrievedEvidence
+from kg_memory.data import stratified_sample
 from kg_memory.data.synthetic import SyntheticGenerator, generate_split
 from kg_memory.llm.provider import GenerativeReader, MockLLM, OpenAICompatibleClient
 
@@ -74,3 +75,18 @@ def test_dev_and_test_splits_differ() -> None:
     dev = generate_split("dev", 1, 1000)[0]
     test = generate_split("test", 1, 2000)[0]
     assert [i.text for i in dev.items] != [i.text for i in test.items]
+
+
+def test_stratified_sample_is_seeded_balanced_and_ordered() -> None:
+    def ep(i: int, cat: str) -> Episode:
+        q = QAExample(question_id=f"q{i}", question="?", answers=["a"], category=cat)
+        return Episode(episode_id=f"e{i}", dataset="x", items=[], questions=[q])
+
+    episodes = [ep(i, cat) for i, cat in enumerate(["a"] * 10 + ["b"] * 10 + ["c"] * 10)]
+    first = stratified_sample(episodes, 7, seed=0)
+    assert [e.episode_id for e in first] == [e.episode_id for e in stratified_sample(episodes, 7, seed=0)]
+    counts = sorted(sum(e.questions[0].category == c for e in first) for c in "abc")
+    assert counts == [2, 2, 3]
+    ids = [int(e.episode_id[1:]) for e in first]
+    assert ids == sorted(ids)
+    assert len(stratified_sample(episodes, 99)) == 30

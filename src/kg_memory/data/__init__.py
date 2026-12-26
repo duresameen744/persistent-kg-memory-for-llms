@@ -1,6 +1,6 @@
 """Dataset adapters (LoCoMo, LongMemEval, HotpotQA, synthetic)."""
 
-from kg_memory.data.base import DatasetAdapter, ProcessedAdapter, load_episodes, save_episodes
+from kg_memory.data.base import DatasetAdapter, ProcessedAdapter, load_episodes, save_episodes, stratified_sample
 
 DATASETS = ("synthetic", "locomo", "longmemeval", "hotpotqa")
 
@@ -12,4 +12,12 @@ def get_adapter(name: str) -> DatasetAdapter:
     return ProcessedAdapter(name)
 
 
-__all__ = ["DATASETS", "DatasetAdapter", "ProcessedAdapter", "get_adapter", "load_episodes", "save_episodes"]
+__all__ = [
+    "DATASETS",
+    "DatasetAdapter",
+    "ProcessedAdapter",
+    "get_adapter",
+    "load_episodes",
+    "save_episodes",
+    "stratified_sample",
+]
