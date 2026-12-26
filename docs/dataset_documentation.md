@@ -41,8 +41,7 @@ short excerpts for error analysis with attribution).
 | Synthetic | one item per statement | statement; speaker for chat statements | session date + minutes |
 
 Sampling: LongMemEval — 10 questions per type from the 470 non-abstention questions, sorted by id
-then `random.Random(42).sample`. Because one LongMemEval question takes about 10 minutes per KG system on
-the laptop CPU, 15 of the 60 prepared questions were evaluated (2–3 per type, chosen by `stratified_sample` with seed 42; `--sample longmemeval=15 --seed 42`); HotpotQA — `random.Random(42).shuffle` of dev indices, first 100 =
+then `random.Random(42).sample`. To keep CPU time down (each question carries a ~115k-token history), 15 of the 60 prepared questions were evaluated (2–3 per type, chosen by `stratified_sample` with seed 42; `--sample longmemeval=15 --seed 42`); HotpotQA — `random.Random(42).shuffle` of dev indices, first 100 =
 tune, next 300 = test.
 
 ## Why also a synthetic dataset

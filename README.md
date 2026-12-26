@@ -14,6 +14,10 @@ and conventional vector RAG on LoCoMo, LongMemEval, HotpotQA and a labelled synt
 > generative LLM (no API key or GPU was available) — read [Limitations](#15-limitations) before
 > drawing conclusions.
 
+> 📘 **New here? Start with the [Project Handbook](docs/PROJECT_HANDBOOK.md)** (`docs/PROJECT_HANDBOOK.md`).
+> It explains the whole project in one place: what it is, how and with what it is built, how far it
+> has got, what the results mean, what can be built next, and a viva preparation section.
+
 ## Contents
 
 1. [Project overview](#1-project-overview) · 2. [Research problem](#2-research-problem) ·
@@ -376,8 +380,8 @@ Step-by-step, individual runners and run times:
 ```
 configs/            system configurations (default + one file per system)
 data/               README, synthetic/ (committed); raw/ and processed/ are created locally
-docs/               proposal, literature review, methodology, design, metrics, datasets,
-                    limitations, results analysis, reproduction guide
+docs/               PROJECT_HANDBOOK.md (start here), proposal, literature review, methodology,
+                    design, metrics, datasets, limitations, results analysis, reproduction guide
 experiments/        run_baselines, run_graph_memory, run_ablation, run_efficiency, compare_results
 notebooks/          exploratory_analysis.ipynb
 paper/              workshop-style paper draft

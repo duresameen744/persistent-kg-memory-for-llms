@@ -45,7 +45,7 @@ bash scripts/run_all_experiments.sh          # everything (several hours on a la
 uv run python experiments/run_baselines.py    --datasets synthetic hotpotqa locomo longmemeval
 uv run python experiments/run_graph_memory.py --datasets synthetic hotpotqa locomo longmemeval
 # the reported LongMemEval numbers use a 15-question subset; add to both commands above:
-#   --sample longmemeval=15 --seed 42      (omit it to run all 60 prepared questions, ~12 h on CPU)
+#   --sample longmemeval=15 --seed 42      (omit it to run all 60 prepared questions, ~3.5 h on CPU)
 uv run python experiments/run_ablation.py     --datasets synthetic
 uv run python experiments/run_efficiency.py
 uv run python experiments/compare_results.py  # tables -> results/tables, figures -> results/figures

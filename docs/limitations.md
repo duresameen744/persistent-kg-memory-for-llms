@@ -40,7 +40,8 @@ Ordered roughly by how much they constrain the conclusions.
 
 10. **LongMemEval is heavily sub-sampled.** 60 of 500 questions were prepared (10 per type) and only
     15 of those were evaluated (2–3 per type, seeded stratified sample), because each question has its
-    own 115k-token history and the full 60 would have taken about 12 hours on the laptop CPU. With 15
+    own 115k-token history. (The full 60 were estimated beforehand at 10–14 hours; the measured
+    subset, 53 minutes for all five systems, implies about 3.5 hours, so this is easy to lift.) With 15
     questions, LongMemEval results are indicative only; per-type numbers are not reported as findings.
 11. **LoCoMo has 10 conversations.** Questions within a conversation are correlated, so the
     question-level bootstrap intervals are optimistic.
