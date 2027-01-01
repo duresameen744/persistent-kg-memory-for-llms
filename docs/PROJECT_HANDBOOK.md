@@ -10,6 +10,7 @@
 |---|---|
 | **Title** | Beyond RAG: Evaluating Persistent Knowledge Graph Memory for Long-Term LLM Reasoning |
 | **Repository** | https://github.com/duresameen744/persistent-kg-memory-for-llms |
+| **Results page** | https://persistent-kg-memory-for-llms.vercel.app (static summary in `site/`, deployed on Vercel; redeploys on every push to `main`) |
 | **Author** | duresameen744 (independent research project, not peer-reviewed) |
 | **Status (26 Dec 2026)** | Version 0.1.0: implemented, tested (58 tests), evaluated on 4 datasets, documented, published |
 | **Language / tooling** | Python 3.11, managed with `uv`; CPU-only; no paid API needed |

@@ -14,6 +14,9 @@ and conventional vector RAG on LoCoMo, LongMemEval, HotpotQA and a labelled synt
 > generative LLM (no API key or GPU was available) — read [Limitations](#15-limitations) before
 > drawing conclusions.
 
+> 🌐 **Results page: https://persistent-kg-memory-for-llms.vercel.app** — a one-page summary of the
+> findings, charts and limitations (source in [`site/`](site/), deployed on Vercel).
+
 > 📘 **New here? Start with the [Project Handbook](docs/PROJECT_HANDBOOK.md)** (`docs/PROJECT_HANDBOOK.md`).
 > It explains the whole project in one place: what it is, how and with what it is built, how far it
 > has got, what the results mean, what can be built next, and a viva preparation section.
@@ -387,6 +390,7 @@ notebooks/          exploratory_analysis.ipynb
 paper/              workshop-style paper draft
 results/            tables/ and figures/ (committed); raw/ per-question outputs (local)
 scripts/            prepare_data, generate_synthetic_data, validate_environment, run_all_experiments
+site/               static results page (index.html, style.css, app.js, vercel.json), on Vercel
 src/kg_memory/
   core/             schemas, config, predicate schema, exceptions
   extraction/       entity, relation and fact extraction
