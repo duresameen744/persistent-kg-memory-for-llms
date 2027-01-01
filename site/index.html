@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyond RAG: Persistent Knowledge Graph Memory for LLMs</title>
+<meta name="description" content="An independent research project comparing a temporally versioned knowledge-graph memory with vector RAG and a no-memory baseline on LoCoMo, LongMemEval, HotpotQA and a labelled synthetic benchmark.">
+<meta property="og:title" content="Beyond RAG: Persistent Knowledge Graph Memory for LLMs">
+<meta property="og:description" content="A knowledge-graph memory that keeps track of when facts change, compared with vector RAG on four datasets. Code, results and limitations.">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='8' cy='9' r='5' fill='%23257de0'/%3E%3Ccircle cx='24' cy='9' r='5' fill='%2300b894'/%3E%3Ccircle cx='16' cy='24' r='5' fill='%23f2a600'/%3E%3Cpath d='M8 9 24 9 16 24Z' fill='none' stroke='%23666' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Independent research project · code and results on GitHub</p>
+    <h1>Beyond RAG: Evaluating Persistent Knowledge Graph Memory for Long-Term LLM Reasoning</h1>
+    <p class="lede">A memory for LLM systems that stores facts in a knowledge graph and keeps track of <em>when</em> each fact was true. It is tested against vector RAG and a no-memory baseline under identical conditions, on three public datasets and one labelled synthetic benchmark.</p>
+    <nav class="links" aria-label="Project links">
+      <a class="btn primary" href="https://github.com/duresameen744/persistent-kg-memory-for-llms">Code on GitHub</a>
+      <a class="btn" href="https://github.com/duresameen744/persistent-kg-memory-for-llms/blob/main/docs/PROJECT_HANDBOOK.md">Project handbook</a>
+      <a class="btn" href="https://github.com/duresameen744/persistent-kg-memory-for-llms/blob/main/docs/results_analysis.md">Full results analysis</a>
+      <a class="btn" href="https://github.com/duresameen744/persistent-kg-memory-for-llms/blob/main/paper/paper.md">Paper draft</a>
+    </nav>
+    <p class="note">Not peer-reviewed. Every number on this page comes from <code>results/tables/</code> in the repository, produced by its own scripts. Answers come from an extractive reader, not a generative LLM (see <a href="#limits">limitations</a>).</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section aria-labelledby="h-findings">
+  <h2 id="h-findings">Key findings</h2>
+  <div class="tiles">
+    <div class="tile">
+      <p class="big">0.688 <span class="vs">vs</span> 0.474</p>
+      <p>Accuracy on the labelled synthetic benchmark, KG enhanced vs vector RAG (458 questions, paired bootstrap p &lt; 0.001).</p>
+    </div>
+    <div class="tile">
+      <p class="big">0.900 <span class="vs">vs</span> 0.214</p>
+      <p>Accuracy on a person's <strong>current</strong> value after it changed, e.g. where they live now (70 questions).</p>
+    </div>
+    <div class="tile">
+      <p class="big">1.00 / 0.90</p>
+      <p>Precision / recall of the contradiction detector. A naive "same subject and predicate" detector scores 0.26 / 0.97.</p>
+    </div>
+    <div class="tile">
+      <p class="big">2,554 → 1,610</p>
+      <p>Facts stored after consolidation merged repeated statements (37% fewer), with no loss of accuracy.</p>
+    </div>
+  </div>
+  <p class="callout"><strong>The short version.</strong> The graph memory clearly helps with facts that change over time and with conflicting statements. On open-ended conversations (LoCoMo) and multi-document questions (HotpotQA), vector RAG is as good or better. Fusing graph and vector retrieval (KG hybrid) closes most of that gap.</p>
+</section>
+
+<section aria-labelledby="h-acc">
+  <h2 id="h-acc">Accuracy on each dataset</h2>
+  <p class="sub">Share of questions whose answer contains the gold answer, with 95% bootstrap confidence intervals. Each panel has its own scale: read values within a panel, not across panels.</p>
+  <div class="legend" id="legend-acc" aria-hidden="true"></div>
+  <div class="grid4" id="chart-acc"></div>
+  <details>
+    <summary>Show as a table</summary>
+    <div class="table-wrap"><table id="table-acc"></table></div>
+  </details>
+</section>
+
+<section aria-labelledby="h-cat">
+  <h2 id="h-cat">Where the temporal memory helps</h2>
+  <p class="sub">Synthetic benchmark, accuracy by question type. The synthetic people move house, change jobs and contradict each other, with every change labelled.</p>
+  <div class="legend" id="legend-cat" aria-hidden="true"></div>
+  <div id="chart-cat" class="chart-wide"></div>
+  <details>
+    <summary>Show as a table</summary>
+    <div class="table-wrap"><table id="table-cat"></table></div>
+  </details>
+  <p>Without temporal versioning, a memory cannot tell an old address from a new one: vector RAG retrieves old and new statements alike, so the reader can pick the outdated one. The graph memory closes the old fact when a new one arrives, so "where does she live now?" and "where did she live before?" each find the right fact. Multi-hop questions remain hard for every system; the extractive reader cannot combine two facts into one answer.</p>
+</section>
+
+<section aria-labelledby="h-abl">
+  <h2 id="h-abl">What each part contributes (ablations)</h2>
+  <p class="sub">KG enhanced on the synthetic benchmark with one component removed or replaced.</p>
+  <div class="table-wrap">
+  <table class="abl">
+    <thead><tr><th scope="col">Variant</th><th scope="col">Accuracy</th><th scope="col">Current value</th><th scope="col">Past value</th><th scope="col">Conflict recall</th><th scope="col">False conflict rate</th><th scope="col">Facts stored</th></tr></thead>
+    <tbody>
+      <tr class="ref"><th scope="row">Full system</th><td>0.688</td><td>0.900</td><td>0.900</td><td>0.900</td><td>0.033</td><td>1,610</td></tr>
+      <tr><th scope="row">Without temporal versioning</th><td>0.624</td><td class="drop">0.529</td><td>0.857</td><td>0.900</td><td>0.021</td><td>1,623</td></tr>
+      <tr><th scope="row">Overwrite old facts instead</th><td class="drop">0.509</td><td>0.743</td><td class="drop">0.157</td><td class="drop">0.000</td><td>0.000</td><td>2,554</td></tr>
+      <tr><th scope="row">Without contradiction detection</th><td>0.688</td><td>0.900</td><td>0.900</td><td class="drop">0.000</td><td>0.000</td><td>1,610</td></tr>
+      <tr><th scope="row">Naive contradiction detector</th><td class="drop">0.559</td><td>0.614</td><td class="drop">0.400</td><td>0.967</td><td class="drop">0.509</td><td>1,604</td></tr>
+      <tr><th scope="row">Without consolidation</th><td>0.677</td><td>0.914</td><td>0.900</td><td>0.900</td><td>0.021</td><td class="drop">2,554</td></tr>
+      <tr><th scope="row">Personalised PageRank scoring</th><td>0.701</td><td>0.914</td><td>0.900</td><td>0.900</td><td>0.019</td><td>1,610</td></tr>
+      <tr><th scope="row">Facts only in the context</th><td>0.712</td><td>0.914</td><td>0.886</td><td>0.900</td><td>0.033</td><td>1,610</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="sub">Highlighted cells are the clear drops. Contradiction windows of 1, 30 and 90 days gave identical results, so the benchmark does not test that setting.</p>
+</section>
+
+<section aria-labelledby="h-limits" id="limits">
+  <h2 id="h-limits">Where it does not win, and other limitations</h2>
+  <ul class="limits">
+    <li><strong>HotpotQA (300 questions).</strong> Vector RAG 0.307; the graph systems 0.257–0.260. The gap is significant only for KG hybrid (p = 0.044); for KG basic and KG enhanced it is not (p = 0.098 and 0.084).</li>
+    <li><strong>LoCoMo (1,540 questions).</strong> Vector RAG 0.090 and KG hybrid 0.085, no measurable difference (p = 0.43). KG basic reaches 0.044: on 91% of questions its graph lookup did not retrieve the turn that holds the answer.</li>
+    <li><strong>LongMemEval (15 questions).</strong> A stratified 15-question subset, chosen to keep CPU time manageable. The confidence intervals run from 0 to 0.33, so these results cannot rank the systems.</li>
+    <li><strong>Extractive reader.</strong> All systems share a DistilBERT reader that copies a span from the retrieved context. No generative LLM was used (no GPU or API key), so absolute accuracies are low and multi-hop answers are out of reach.</li>
+    <li><strong>The synthetic benchmark was built for this project.</strong> It is labelled and public in the repository, but the strongest gains are measured on it. The public datasets are the fairer test.</li>
+    <li><strong>Statistics.</strong> Paired bootstrap tests against RAG, with no correction for multiple comparisons.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="h-how">
+  <h2 id="h-how">How the memory works</h2>
+  <ol class="pipeline">
+    <li><span class="step">Ingest</span>Each message or chat turn is stored with its timestamp and source.</li>
+    <li><span class="step">Extract</span>spaCy plus rules turn text into facts: subject, predicate, object and a confidence.</li>
+    <li><span class="step">Version</span>Each fact records when it was true and when it was learned (bi-temporal). A new job closes the old one instead of deleting it.</li>
+    <li><span class="step">Check</span>A new fact is compared with what is stored: duplicate, compatible, update or conflict, using how many values the predicate may have and a 7-day window.</li>
+    <li><span class="step">Consolidate</span>Repeated statements are merged and their confidences combined (noisy-OR).</li>
+    <li><span class="step">Retrieve</span>Entities in the question are linked to the graph and expanded up to two hops, keeping the facts valid at the asked time: now, before, when, or as of a date.</li>
+    <li><span class="step">Answer</span>The same extractive reader answers from the retrieved context for every system.</li>
+  </ol>
+
+  <h3>The five systems compared</h3>
+  <div class="table-wrap">
+  <table class="systems">
+    <thead><tr><th scope="col">System</th><th scope="col">Memory</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><span class="sw s1" aria-hidden="true"></span>No memory</th><td>Only the most recent 448 tokens of the conversation.</td></tr>
+      <tr><th scope="row"><span class="sw s2" aria-hidden="true"></span>Vector RAG</th><td>Chunks embedded with all-MiniLM-L6-v2 in Qdrant; top-k by similarity.</td></tr>
+      <tr><th scope="row"><span class="sw s3" aria-hidden="true"></span>KG basic</th><td>Knowledge graph of extracted facts; entity linking and graph expansion.</td></tr>
+      <tr><th scope="row"><span class="sw s4" aria-hidden="true"></span>KG enhanced</th><td>KG basic plus temporal versioning, contradiction detection and consolidation.</td></tr>
+      <tr><th scope="row"><span class="sw s5" aria-hidden="true"></span>KG hybrid</th><td>KG enhanced fused with vector retrieval (reciprocal rank fusion, k = 60).</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="sub">Built in Python 3.11 with NetworkX, Qdrant, Sentence-Transformers, spaCy, Hugging Face Transformers and FastAPI. Everything ran on a CPU-only laptop (Intel i5-5300U, 8 GB RAM) with no paid APIs. 58 unit tests.</p>
+</section>
+
+<section aria-labelledby="h-run">
+  <h2 id="h-run">Reproduce it</h2>
+  <pre><code>git clone https://github.com/duresameen744/persistent-kg-memory-for-llms
+cd persistent-kg-memory-for-llms
+uv sync
+uv run pytest
+bash scripts/run_all_experiments.sh</code></pre>
+  <p class="sub">Dataset downloads, run times and every command are in the <a href="https://github.com/duresameen744/persistent-kg-memory-for-llms/blob/main/docs/reproduction_guide.md">reproduction guide</a>.</p>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Code and synthetic data: MIT licence. Third-party datasets keep their own licences: LoCoMo CC BY-NC 4.0, LongMemEval MIT, HotpotQA CC BY-SA 4.0.</p>
+    <p>© 2026 duresameen744 · <a href="https://github.com/duresameen744/persistent-kg-memory-for-llms">github.com/duresameen744/persistent-kg-memory-for-llms</a></p>
+  </div>
+</footer>
+
+<div id="tip" class="tip" role="status" aria-live="polite" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
